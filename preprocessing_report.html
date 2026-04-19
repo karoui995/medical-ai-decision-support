@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Medical AI — Preprocessing Report</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', sans-serif; background: #0d1117; color: #c9d1d9; padding: 30px; }
+  h1 { color: #58a6ff; font-size: 26px; margin-bottom: 6px; }
+  h2 { color: #79c0ff; font-size: 18px; margin: 30px 0 12px; border-bottom: 1px solid #30363d; padding-bottom: 6px; }
+  h3 { color: #cdd9e5; font-size: 15px; margin-bottom: 8px; }
+  .subtitle { color: #8b949e; font-size: 13px; margin-bottom: 30px; }
+  .cards { display: flex; gap: 20px; flex-wrap: wrap; }
+  .card { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 20px; min-width: 200px; flex: 1; }
+  .big { font-size: 32px; font-weight: bold; color: #58a6ff; }
+  .bar-wrap { display: flex; height: 22px; border-radius: 4px; overflow: hidden; margin-top: 10px; }
+  .bar-neg { background: #388e3c; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #fff; }
+  .bar-pos { background: #c62828; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #fff; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { background: #21262d; color: #79c0ff; padding: 8px 12px; text-align: left; }
+  td { padding: 6px 12px; border-bottom: 1px solid #21262d; }
+  tr:hover td { background: #1c2128; }
+  .pill { display: inline-block; background: #21262d; border: 1px solid #30363d; border-radius: 20px;
+           padding: 3px 10px; font-size: 11px; margin: 3px; color: #79c0ff; }
+  .step { background: #161b22; border-left: 4px solid #58a6ff; padding: 12px 16px; margin: 8px 0; border-radius: 0 8px 8px 0; }
+  .step span { color: #58a6ff; font-weight: bold; }
+  .badge { display: inline-block; background: #1f6feb; color: #fff; border-radius: 4px; padding: 2px 8px; font-size: 11px; margin-left: 8px; }
+</style>
+</head>
+<body>
+
+<h1>&#127973; Medical AI — Data Preprocessing Report</h1>
+<p class="subtitle">Diabetes 130-US Hospitals Dataset &nbsp;|&nbsp; UCI ML Repository &nbsp;|&nbsp; Binary Readmission Classification</p>
+
+<h2>&#128200; Pipeline Steps</h2>
+<div class="step"><span>Step 1</span> — Load dataset (real UCI data or synthetic fallback of 10,000 samples)</div>
+<div class="step"><span>Step 2</span> — EDA: shape, missing values, class imbalance, feature distributions</div>
+<div class="step"><span>Step 3</span> — Feature Engineering: 20 new clinical features (age_mid, total_visits, complexity_score, ICD-9 flags…)</div>
+<div class="step"><span>Step 4</span> — Preprocessing: ICD-9 grouping → mode/median imputation → OneHotEncoding → RobustScaler → RandomOverSampler</div>
+<div class="step"><span>Step 5</span> — Save splits to <code>data/processed/</code> + <code>models/preprocessor.joblib</code></div>
+
+<h2>&#128202; Dataset Splits</h2>
+<div class="cards">
+    <div class="card">
+      <h3>Train Split</h3>
+      <p class="big">8,063</p><p>samples &times; 76 features</p>
+      <div class="bar-wrap">
+        <div class="bar-neg" style="width:76.9%">76.9%</div>
+        <div class="bar-pos" style="width:23.1%">23.1%</div>
+      </div>
+      <p style='font-size:12px;margin-top:6px'>
+        <span style='color:#81c784'>&#9632; Not readmitted: 6,203</span> &nbsp;
+        <span style='color:#e57373'>&#9632; Readmitted &lt;30d: 1,860</span>
+      </p>
+    </div>
+    <div class="card">
+      <h3>Validation Split</h3>
+      <p class="big">1,500</p><p>samples &times; 76 features</p>
+      <div class="bar-wrap">
+        <div class="bar-neg" style="width:88.6%">88.6%</div>
+        <div class="bar-pos" style="width:11.4%">11.4%</div>
+      </div>
+      <p style='font-size:12px;margin-top:6px'>
+        <span style='color:#81c784'>&#9632; Not readmitted: 1,329</span> &nbsp;
+        <span style='color:#e57373'>&#9632; Readmitted &lt;30d: 171</span>
+      </p>
+    </div>
+    <div class="card">
+      <h3>Test Split</h3>
+      <p class="big">1,500</p><p>samples &times; 76 features</p>
+      <div class="bar-wrap">
+        <div class="bar-neg" style="width:88.6%">88.6%</div>
+        <div class="bar-pos" style="width:11.4%">11.4%</div>
+      </div>
+      <p style='font-size:12px;margin-top:6px'>
+        <span style='color:#81c784'>&#9632; Not readmitted: 1,329</span> &nbsp;
+        <span style='color:#e57373'>&#9632; Readmitted &lt;30d: 171</span>
+      </p>
+    </div></div>
+
+<h2>&#128269; Top 20 Features by Correlation with Target</h2>
+<table>
+  <tr><th>Feature</th><th>Correlation Bar</th><th>|r|</th></tr>
+  <tr>
+      <td style='width:220px'>number_outpatient</td>
+      <td><div style='background:#4fc3f7;height:18px;width:14px;border-radius:3px'></div></td>
+      <td>0.0496</td>
+    </tr>
+<tr>
+      <td style='width:220px'>age_mid</td>
+      <td><div style='background:#4fc3f7;height:18px;width:11px;border-radius:3px'></div></td>
+      <td>0.0382</td>
+    </tr>
+<tr>
+      <td style='width:220px'>insulin_Up</td>
+      <td><div style='background:#4fc3f7;height:18px;width:10px;border-radius:3px'></div></td>
+      <td>0.0334</td>
+    </tr>
+<tr>
+      <td style='width:220px'>race_Other</td>
+      <td><div style='background:#4fc3f7;height:18px;width:9px;border-radius:3px'></div></td>
+      <td>0.0323</td>
+    </tr>
+<tr>
+      <td style='width:220px'>age_[90-100)</td>
+      <td><div style='background:#4fc3f7;height:18px;width:9px;border-radius:3px'></div></td>
+      <td>0.0322</td>
+    </tr>
+<tr>
+      <td style='width:220px'>visit_intensity</td>
+      <td><div style='background:#4fc3f7;height:18px;width:8px;border-radius:3px'></div></td>
+      <td>0.0289</td>
+    </tr>
+<tr>
+      <td style='width:220px'>total_visits</td>
+      <td><div style='background:#4fc3f7;height:18px;width:8px;border-radius:3px'></div></td>
+      <td>0.0267</td>
+    </tr>
+<tr>
+      <td style='width:220px'>is_A1C_elevated</td>
+      <td><div style='background:#4fc3f7;height:18px;width:7px;border-radius:3px'></div></td>
+      <td>0.0266</td>
+    </tr>
+<tr>
+      <td style='width:220px'>num_lab_procedures</td>
+      <td><div style='background:#4fc3f7;height:18px;width:7px;border-radius:3px'></div></td>
+      <td>0.0266</td>
+    </tr>
+<tr>
+      <td style='width:220px'>age_[60-70)</td>
+      <td><div style='background:#4fc3f7;height:18px;width:7px;border-radius:3px'></div></td>
+      <td>0.0263</td>
+    </tr>
+<tr>
+      <td style='width:220px'>inpatient_recurrent</td>
+      <td><div style='background:#4fc3f7;height:18px;width:7px;border-radius:3px'></div></td>
+      <td>0.0253</td>
+    </tr>
+<tr>
+      <td style='width:220px'>A1Cresult_>8</td>
+      <td><div style='background:#4fc3f7;height:18px;width:7px;border-radius:3px'></div></td>
+      <td>0.0240</td>
+    </tr>
+<tr>
+      <td style='width:220px'>age_[0-10)</td>
+      <td><div style='background:#4fc3f7;height:18px;width:6px;border-radius:3px'></div></td>
+      <td>0.0230</td>
+    </tr>
+<tr>
+      <td style='width:220px'>A1Cresult_None</td>
+      <td><div style='background:#4fc3f7;height:18px;width:6px;border-radius:3px'></div></td>
+      <td>0.0226</td>
+    </tr>
+<tr>
+      <td style='width:220px'>number_inpatient</td>
+      <td><div style='background:#4fc3f7;height:18px;width:6px;border-radius:3px'></div></td>
+      <td>0.0222</td>
+    </tr>
+<tr>
+      <td style='width:220px'>diag_1_Endocrine</td>
+      <td><div style='background:#4fc3f7;height:18px;width:6px;border-radius:3px'></div></td>
+      <td>0.0215</td>
+    </tr>
+<tr>
+      <td style='width:220px'>medication_load</td>
+      <td><div style='background:#4fc3f7;height:18px;width:6px;border-radius:3px'></div></td>
+      <td>0.0213</td>
+    </tr>
+<tr>
+      <td style='width:220px'>high_inpatient</td>
+      <td><div style='background:#4fc3f7;height:18px;width:6px;border-radius:3px'></div></td>
+      <td>0.0202</td>
+    </tr>
+<tr>
+      <td style='width:220px'>diag_2_Respiratory</td>
+      <td><div style='background:#4fc3f7;height:18px;width:5px;border-radius:3px'></div></td>
+      <td>0.0192</td>
+    </tr>
+<tr>
+      <td style='width:220px'>insulin_Down</td>
+      <td><div style='background:#4fc3f7;height:18px;width:5px;border-radius:3px'></div></td>
+      <td>0.0185</td>
+    </tr>
+
+</table>
+
+<h2>&#128296; Numerical Feature Statistics (Train set)</h2>
+<table>
+  <tr><th>Feature</th><th>Mean</th><th>Std</th><th>Min</th><th>Max</th></tr>
+  <tr><td>race_AfricanAmerican</td><td>0.181</td><td>0.385</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>race_Caucasian</td><td>0.755</td><td>0.430</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>race_Hispanic</td><td>0.021</td><td>0.144</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>race_Other</td><td>0.021</td><td>0.144</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>race_nan</td><td>0.021</td><td>0.143</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>gender_Female</td><td>0.530</td><td>0.499</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>gender_Male</td><td>0.459</td><td>0.498</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>gender_Unknown/Invalid</td><td>0.011</td><td>0.106</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>age_[0-10)</td><td>0.096</td><td>0.295</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>age_[10-20)</td><td>0.099</td><td>0.299</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>age_[20-30)</td><td>0.101</td><td>0.301</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>age_[30-40)</td><td>0.095</td><td>0.293</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>age_[40-50)</td><td>0.098</td><td>0.298</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>age_[50-60)</td><td>0.101</td><td>0.302</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>age_[60-70)</td><td>0.105</td><td>0.306</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>age_[70-80)</td><td>0.098</td><td>0.298</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>age_[80-90)</td><td>0.104</td><td>0.305</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>age_[90-100)</td><td>0.103</td><td>0.303</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>diag_1_Circulatory</td><td>0.558</td><td>0.497</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>diag_1_Endocrine</td><td>0.220</td><td>0.414</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>diag_1_Respiratory</td><td>0.222</td><td>0.416</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>diag_2_Circulatory</td><td>0.506</td><td>0.500</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>diag_2_Endocrine</td><td>0.196</td><td>0.397</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>diag_2_Other</td><td>0.103</td><td>0.304</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>diag_2_Respiratory</td><td>0.195</td><td>0.396</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>diag_3_Circulatory</td><td>0.503</td><td>0.500</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>diag_3_Endocrine</td><td>0.196</td><td>0.397</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>diag_3_Other</td><td>0.097</td><td>0.296</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>diag_3_Respiratory</td><td>0.204</td><td>0.403</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>A1Cresult_>7</td><td>0.054</td><td>0.226</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>A1Cresult_>8</td><td>0.060</td><td>0.238</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>A1Cresult_None</td><td>0.835</td><td>0.371</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>A1Cresult_Norm</td><td>0.051</td><td>0.219</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>max_glu_serum_>200</td><td>0.020</td><td>0.140</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>max_glu_serum_>300</td><td>0.010</td><td>0.099</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>max_glu_serum_None</td><td>0.950</td><td>0.217</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>max_glu_serum_Norm</td><td>0.020</td><td>0.139</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>insulin_Down</td><td>0.075</td><td>0.263</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>insulin_No</td><td>0.461</td><td>0.498</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>insulin_Steady</td><td>0.370</td><td>0.483</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>insulin_Up</td><td>0.095</td><td>0.293</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>change_Ch</td><td>0.540</td><td>0.498</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>change_No</td><td>0.460</td><td>0.498</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>diabetesMed_No</td><td>0.234</td><td>0.423</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>diabetesMed_Yes</td><td>0.766</td><td>0.423</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>time_in_hospital</td><td>0.001</td><td>0.619</td><td>-1.000</td><td>1.000</td></tr>
+<tr><td>num_lab_procedures</td><td>0.002</td><td>0.567</td><td>-0.951</td><td>0.984</td></tr>
+<tr><td>num_procedures</td><td>0.009</td><td>0.503</td><td>-0.750</td><td>0.750</td></tr>
+<tr><td>num_medications</td><td>-0.008</td><td>0.574</td><td>-1.000</td><td>0.975</td></tr>
+<tr><td>number_outpatient</td><td>0.015</td><td>0.540</td><td>-0.875</td><td>0.875</td></tr>
+<tr><td>number_emergency</td><td>-0.000</td><td>0.709</td><td>-1.000</td><td>1.000</td></tr>
+<tr><td>number_inpatient</td><td>-0.099</td><td>0.578</td><td>-1.000</td><td>0.800</td></tr>
+<tr><td>num_diagnoses</td><td>-0.114</td><td>0.572</td><td>-1.000</td><td>0.750</td></tr>
+<tr><td>admission_type_id</td><td>0.006</td><td>0.642</td><td>-0.500</td><td>1.500</td></tr>
+<tr><td>discharge_disposition_id</td><td>0.413</td><td>0.530</td><td>0.000</td><td>1.250</td></tr>
+<tr><td>age_mid</td><td>-0.089</td><td>0.574</td><td>-1.000</td><td>0.800</td></tr>
+<tr><td>total_visits</td><td>-0.054</td><td>0.772</td><td>-2.000</td><td>1.857</td></tr>
+<tr><td>visit_intensity</td><td>0.359</td><td>1.103</td><td>-0.987</td><td>6.852</td></tr>
+<tr><td>medication_load</td><td>0.316</td><td>1.114</td><td>-0.824</td><td>5.727</td></tr>
+<tr><td>is_diabetic_diag</td><td>0.110</td><td>0.313</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>is_circulatory</td><td>-0.442</td><td>0.497</td><td>-1.000</td><td>0.000</td></tr>
+<tr><td>is_respiratory</td><td>0.222</td><td>0.416</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>insulin_changed</td><td>0.288</td><td>0.453</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>polypharmacy</td><td>-0.112</td><td>0.315</td><td>-1.000</td><td>0.000</td></tr>
+<tr><td>inpatient_recurrent</td><td>-0.202</td><td>0.401</td><td>-1.000</td><td>0.000</td></tr>
+<tr><td>high_inpatient</td><td>-0.301</td><td>0.459</td><td>-1.000</td><td>0.000</td></tr>
+<tr><td>is_A1C_elevated</td><td>0.114</td><td>0.318</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>is_glucose_elevated</td><td>0.030</td><td>0.171</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>is_emergency_admit</td><td>0.489</td><td>0.500</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>is_elective_admit</td><td>0.171</td><td>0.376</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>is_discharged_home</td><td>-0.435</td><td>0.496</td><td>-1.000</td><td>0.000</td></tr>
+<tr><td>high_risk_discharge</td><td>0.417</td><td>0.493</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>diag_count_proxy</td><td>-0.114</td><td>0.572</td><td>-1.000</td><td>0.750</td></tr>
+<tr><td>no_lab_no_med</td><td>0.000</td><td>0.000</td><td>0.000</td><td>0.000</td></tr>
+<tr><td>complexity_score</td><td>-0.010</td><td>0.690</td><td>-1.821</td><td>1.804</td></tr>
+
+</table>
+
+<h2>&#127381; All 75 Encoded Features</h2>
+<div style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px">
+  <span class='pill'>race_AfricanAmerican</span><span class='pill'>race_Caucasian</span><span class='pill'>race_Hispanic</span><span class='pill'>race_Other</span><span class='pill'>race_nan</span><span class='pill'>gender_Female</span><span class='pill'>gender_Male</span><span class='pill'>gender_Unknown/Invalid</span><span class='pill'>age_[0-10)</span><span class='pill'>age_[10-20)</span><span class='pill'>age_[20-30)</span><span class='pill'>age_[30-40)</span><span class='pill'>age_[40-50)</span><span class='pill'>age_[50-60)</span><span class='pill'>age_[60-70)</span><span class='pill'>age_[70-80)</span><span class='pill'>age_[80-90)</span><span class='pill'>age_[90-100)</span><span class='pill'>diag_1_Circulatory</span><span class='pill'>diag_1_Endocrine</span><span class='pill'>diag_1_Respiratory</span><span class='pill'>diag_2_Circulatory</span><span class='pill'>diag_2_Endocrine</span><span class='pill'>diag_2_Other</span><span class='pill'>diag_2_Respiratory</span><span class='pill'>diag_3_Circulatory</span><span class='pill'>diag_3_Endocrine</span><span class='pill'>diag_3_Other</span><span class='pill'>diag_3_Respiratory</span><span class='pill'>A1Cresult_>7</span><span class='pill'>A1Cresult_>8</span><span class='pill'>A1Cresult_None</span><span class='pill'>A1Cresult_Norm</span><span class='pill'>max_glu_serum_>200</span><span class='pill'>max_glu_serum_>300</span><span class='pill'>max_glu_serum_None</span><span class='pill'>max_glu_serum_Norm</span><span class='pill'>insulin_Down</span><span class='pill'>insulin_No</span><span class='pill'>insulin_Steady</span><span class='pill'>insulin_Up</span><span class='pill'>change_Ch</span><span class='pill'>change_No</span><span class='pill'>diabetesMed_No</span><span class='pill'>diabetesMed_Yes</span><span class='pill'>time_in_hospital</span><span class='pill'>num_lab_procedures</span><span class='pill'>num_procedures</span><span class='pill'>num_medications</span><span class='pill'>number_outpatient</span><span class='pill'>number_emergency</span><span class='pill'>number_inpatient</span><span class='pill'>num_diagnoses</span><span class='pill'>admission_type_id</span><span class='pill'>discharge_disposition_id</span><span class='pill'>age_mid</span><span class='pill'>total_visits</span><span class='pill'>visit_intensity</span><span class='pill'>medication_load</span><span class='pill'>is_diabetic_diag</span><span class='pill'>is_circulatory</span><span class='pill'>is_respiratory</span><span class='pill'>insulin_changed</span><span class='pill'>polypharmacy</span><span class='pill'>inpatient_recurrent</span><span class='pill'>high_inpatient</span><span class='pill'>is_A1C_elevated</span><span class='pill'>is_glucose_elevated</span><span class='pill'>is_emergency_admit</span><span class='pill'>is_elective_admit</span><span class='pill'>is_discharged_home</span><span class='pill'>high_risk_discharge</span><span class='pill'>diag_count_proxy</span><span class='pill'>no_lab_no_med</span><span class='pill'>complexity_score</span>
+</div>
+
+<p style="margin-top:30px;color:#484f58;font-size:12px">
+  Generated by data_preprocessing.py &nbsp;|&nbsp; Processed files: data/processed/train.csv, val.csv, test.csv
+</p>
+</body>
+</html>
